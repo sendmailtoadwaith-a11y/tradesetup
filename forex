@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Session & Trade Setup Terminal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              950: '#070b14',
+              900: '#0d1321',
+              850: '#131b2e',
+              800: '#1a243b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for institutional terminal feel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070b14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased min-h-screen selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Top Navigation & Status Header -->
+  <header class="border-b border-slate-800/90 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand Title -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-500/40 flex items-center justify-center shadow-inner">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">FX & GOLD EXECUTION TERMINAL</h1>
+              <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                LIVE DESK
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">Multi-Session Liquidity, Asian Range Builder & Risk Engine</p>
+          </div>
+        </div>
+
+        <!-- Next Session Countdown Pill (Mobile visible) -->
+        <div class="lg:hidden flex items-center gap-2 bg-slate-850 border border-slate-800 px-2.5 py-1.5 rounded-lg">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400">Next Event</span>
+          <span id="next-event-mobile" class="font-mono text-xs font-semibold text-amber-400">--:--:--</span>
+        </div>
+      </div>
+
+      <!-- World Clocks Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+        <div class="bg-slate-850/90 border border-slate-800 rounded-lg px-3 py-1.5 flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">UTC (Reference)</span>
+          <span id="clock-utc" class="font-mono text-sm font-bold text-white mt-0.5">00:00:00</span>
+        </div>
+        <div class="bg-slate-850/90 border border-cyan-500/30 rounded-lg px-3 py-1.5 flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider text-cyan-400 font-semibold">GST (Dubai +4)</span>
+          <span id="clock-gst" class="font-mono text-sm font-bold text-cyan-200 mt-0.5">00:00:00</span>
+        </div>
+        <div class="bg-slate-850/90 border border-slate-800 rounded-lg px-3 py-1.5 flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Tokyo (JST)</span>
+          <span id="clock-tokyo" class="font-mono text-sm font-bold text-slate-100 mt-0.5">00:00:00</span>
+        </div>
+        <div class="bg-slate-850/90 border border-slate-800 rounded-lg px-3 py-1.5 flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">London (UK)</span>
+          <span id="clock-london" class="font-mono text-sm font-bold text-slate-100 mt-0.5">00:00:00</span>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-slate-850/90 border border-slate-800 rounded-lg px-3 py-1.5 flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">New York (ET)</span>
+          <span id="clock-ny" class="font-mono text-sm font-bold text-slate-100 mt-0.5">00:00:00</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- SECTION 1: LIVE GLOBAL SESSION TIMELINE & STATUS BAR -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 shadow-lg">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+            <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            24-Hour Global Session Matrix (UTC)
+          </h2>
+          <!-- Session Status Badges -->
+          <div id="session-badges" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <!-- Countdown & Overlap Status -->
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <div id="active-overlap-pill" class="px-2.5 py-1 rounded-md font-mono font-medium bg-slate-800 text-slate-300 border border-slate-700">
+            Checking overlap...
+          </div>
+          <div class="bg-slate-950 border border-slate-800 px-3 py-1 rounded-md flex items-center gap-2">
+            <span id="next-event-label" class="text-slate-400">Next Session Event:</span>
+            <span id="next-event-timer" class="font-mono font-bold text-amber-400">--:--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual 24-Hour Timeline Bar -->
+      <div class="relative pt-5 pb-2 select-none">
+        <!-- Hour Ticks (00 to 24 UTC) -->
+        <div id="timeline-hours" class="grid grid-cols-24 text-[10px] font-mono text-slate-500 mb-1.5" style="grid-template-columns: repeat(24, minmax(0, 1fr));"></div>
+
+        <!-- Session Tracks Container -->
+        <div class="relative bg-slate-950 border border-slate-800/90 rounded-lg p-2.5 space-y-2 overflow-hidden">
+          <!-- Overlap Highlight Bands (Background) -->
+          <!-- Tokyo-London Overlap: 07:00 - 09:00 UTC (29.16% to 37.5%) -->
+          <div class="absolute top-0 bottom-0 bg-amber-500/10 border-x border-dashed border-amber-500/30 pointer-events-none" style="left: 29.166%; width: 8.333%;" title="Tokyo - London Overlap (07:00 - 09:00 UTC)">
+            <span class="hidden sm:block text-[9px] font-mono text-amber-400/80 px-1 pt-0.5 truncate">TYO/LDN</span>
+          </div>
+          <!-- London-NY Overlap: 13:00 - 17:00 UTC (54.16% to 70.83%) -->
+          <div class="absolute top-0 bottom-0 bg-emerald-500/10 border-x border-dashed border-emerald-500/40 pointer-events-none" style="left: 54.166%; width: 16.666%;" title="London - New York Peak Overlap (13:00 - 17:00 UTC)">
+            <span class="hidden sm:block text-[9px] font-mono text-emerald-400/90 px-1 pt-0.5 truncate">LDN/NY PEAK</span>
+          </div>
+
+          <!-- Track 1: Sydney (21:00 - 06:00 UTC -> split into 21-24 and 00-06) -->
+          <div class="relative h-5 flex items-center">
+            <div class="absolute h-4 rounded-l bg-indigo-500/25 border border-indigo-400/50 flex items-center px-2 text-[10px] font-mono text-indigo-200" style="left: 0%; width: 25%;">
+              SYDNEY (21-06)
+            </div>
+            <div class="absolute h-4 rounded-r bg-indigo-500/25 border border-indigo-400/50" style="left: 87.5%; width: 12.5%;"></div>
+          </div>
+
+          <!-- Track 2: Tokyo (00:00 - 09:00 UTC -> 0% to 37.5%) -->
+          <div class="relative h-5 flex items-center">
+            <div class="absolute h-4 rounded bg-cyan-500/25 border border-cyan-400/50 flex items-center px-2 text-[10px] font-mono text-cyan-200" style="left: 0%; width: 37.5%;">
+              TOKYO / ASIA RANGE (00:00 - 09:00 UTC)
+            </div>
+          </div>
+
+          <!-- Track 3: London (07:00 - 16:00 UTC -> 29.166% to 66.666%) -->
+          <div class="relative h-5 flex items-center">
+            <div class="absolute h-4 rounded bg-blue-500/30 border border-blue-400/60 flex items-center px-2 text-[10px] font-mono text-blue-100" style="left: 29.166%; width: 37.5%;">
+              LONDON SESSION (07:00 - 16:00 UTC)
+            </div>
+          </div>
+
+          <!-- Track 4: New York (13:00 - 22:00 UTC -> 54.166% to 91.666%) -->
+          <div class="relative h-5 flex items-center">
+            <div class="absolute h-4 rounded bg-emerald-500/25 border border-emerald-400/50 flex items-center px-2 text-[10px] font-mono text-emerald-200" style="left: 54.166%; width: 37.5%;">
+              NEW YORK SESSION (13:00 - 22:00 UTC)
+            </div>
+          </div>
+
+          <!-- Live Current Time Vertical Cursor -->
+          <div id="timeline-cursor" class="absolute top-0 bottom-0 w-0.5 bg-rose-500 shadow-[0_0_8px_#f43f5e] z-10 pointer-events-none transition-all duration-1000" style="left: 0%;">
+            <div id="timeline-cursor-tag" class="absolute -top-0.5 -translate-x-1/2 bg-rose-500 text-white text-[9px] font-mono font-bold px-1 rounded-sm">
+              NOW
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend Footer -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-[11px] text-slate-400">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-500/40 border border-cyan-400"></span>Asian Accumulation (00-07 UTC)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500/20 border border-amber-400/60"></span>Tokyo/London Sweep Window (07-09 UTC)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/20 border border-emerald-400/60"></span>London/NY Peak Liquidity (13-17 UTC)</span>
+          </div>
+          <span class="font-mono text-slate-500">GST = UTC + 4h</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE MARKET CHART & SPOT FEED STRIP -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 shadow-lg">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
+            <span id="feed-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Live Market Feed & 15m Chart
+          </h2>
+          <span id="live-feed-source" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-400">
+            Connecting to live feed...
+          </span>
+        </div>
+
+        <!-- Live Spot Ticker Pills -->
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+          <div class="bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-md flex items-center gap-1.5">
+            <span class="text-slate-400">XAU/USD:</span>
+            <span id="ticker-XAU/USD" class="font-bold text-amber-300">--</span>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-md flex items-center gap-1.5">
+            <span class="text-slate-400">EUR/USD:</span>
+            <span id="ticker-EUR/USD" class="font-bold text-cyan-300">--</span>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-md flex items-center gap-1.5">
+            <span class="text-slate-400">GBP/USD:</span>
+            <span id="ticker-GBP/USD" class="font-bold text-cyan-300">--</span>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-md flex items-center gap-1.5">
+            <span class="text-slate-400">USD/JPY:</span>
+            <span id="ticker-USD/JPY" class="font-bold text-emerald-300">--</span>
+          </div>
+          <button type="button" id="btn-refresh-rates" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-750 text-slate-200 border border-slate-700 transition cursor-pointer" title="Refresh Live Spot Rates">
+            ↻ Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- TradingView Live Chart Container -->
+      <div class="mt-3 rounded-lg overflow-hidden border border-slate-800 bg-slate-950 h-[360px] sm:h-[400px]" id="tv-chart-wrapper">
+        <div id="tv-widget-container" class="w-full h-full"></div>
+      </div>
+    </section>
+
+    <!-- MAIN 12-COLUMN GRID: SETUP BUILDER (LEFT 7 COLS) & RISK/CONFLUENCE (RIGHT 5 COLS) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+      <!-- LEFT COLUMN (7 cols): Interactive Asian Range & Trade Setup Builder + SVG Price Ladder -->
+      <div class="xl:col-span-7 space-y-5">
+        <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 shadow-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+                </svg>
+                Asian Range & Trade Setup Builder
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Configure Tokyo session boundaries, sweep/breakout model, and execution levels.</p>
+            </div>
+
+            <!-- Preset Loader Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-snap-live" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition cursor-pointer flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                Build From Live Price
+              </button>
+              <button type="button" id="btn-load-example" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-750 text-cyan-300 border border-slate-700 transition cursor-pointer">
+                Reset Template
+              </button>
+              <button type="button" id="btn-reset-form" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-850 hover:bg-slate-800 text-slate-400 border border-slate-800 transition cursor-pointer">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Controls Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 mt-4">
+            <!-- Form Inputs (Left 7 cols inside card) -->
+            <div class="md:col-span-7 space-y-4">
+
+              <!-- Row 1: Instrument Selector & Custom Symbol -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="instrument-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Instrument</label>
+                  <select id="instrument-select" class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-lg px-3 py-2 text-sm font-mono font-semibold text-white outline-none">
+                    <option value="XAU/USD">XAU/USD (Gold Spot)</option>
+                    <option value="EUR/USD">EUR/USD (Euro / Dollar)</option>
+                    <option value="GBP/USD">GBP/USD (Cable)</option>
+                    <option value="USD/JPY">USD/JPY (Dollar / Yen)</option>
+                    <option value="CUSTOM">CUSTOM (Manual Spec)</option>
+                  </select>
+                </div>
+
+                <div id="custom-symbol-wrap" class="hidden">
+                  <label for="custom-symbol" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Custom Ticker</label>
+                  <input type="text" id="custom-symbol" value="NAS100" class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-lg px-3 py-2 text-sm font-mono text-white outline-none" />
+                </div>
+
+                <div id="direction-wrap">
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Trade Direction</label>
+                  <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                    <button type="button" data-dir="LONG" class="dir-btn py-1.5 rounded-md text-xs font-bold tracking-wide transition cursor-pointer bg-emerald-500/20 text-emerald-300 border border-emerald-500/50">
+                      ▲ LONG
+                    </button>
+                    <button type="button" data-dir="SHORT" class="dir-btn py-1.5 rounded-md text-xs font-bold tracking-wide transition cursor-pointer text-slate-400 hover:text-slate-200 border border-transparent">
+                      ▼ SHORT
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Custom Direction row when CUSTOM instrument is selected -->
+              <div id="custom-dir-row" class="hidden">
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Trade Direction</label>
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                  <button type="button" data-dir="LONG" class="dir-btn-alt py-1.5 rounded-md text-xs font-bold tracking-wide transition cursor-pointer bg-emerald-500/20 text-emerald-300 border border-emerald-500/50">
+                    ▲ LONG
+                  </button>
+                  <button type="button" data-dir="SHORT" class="dir-btn-alt py-1.5 rounded-md text-xs font-bold tracking-wide transition cursor-pointer text-slate-400 hover:text-slate-200 border border-transparent">
+                    ▼ SHORT
+                  </button>
+                </div>
+              </div>
+
+              <!-- Row 2: Setup Strategy Toggle -->
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Execution Model</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button type="button" data-setup="SWEEP" class="setup-btn text-left p-2.5 rounded-lg border transition cursor-pointer bg-amber-500/10 border-amber-500/50 text-amber-200">
+                    <div class="text-xs font-bold">London Liquidity Sweep</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">False breakout & range reclaim (Reversal)</div>
+                  </button>
+                  <button type="button" data-setup="BREAKOUT" class="setup-btn text-left p-2.5 rounded-lg border transition cursor-pointer bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700">
+                    <div class="text-xs font-bold">Breakout & Retest</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">Range expansion & S/R flip (Continuation)</div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Row 3: Asian Session Box Inputs -->
+              <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">Asian Session Box (00:00–07:00 UTC)</span>
+                  <span id="asian-range-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    Range: --
+                  </span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="asian-high" class="block text-[11px] text-slate-400 mb-1">Asian High</label>
+                    <input type="number" step="any" id="asian-high" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-md px-2.5 py-1.5 text-sm font-mono text-white outline-none" />
+                  </div>
+                  <div>
+                    <label for="asian-low" class="block text-[11px] text-slate-400 mb-1">Asian Low</label>
+                    <input type="number" step="any" id="asian-low" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-md px-2.5 py-1.5 text-sm font-mono text-white outline-none" />
+                  </div>
+                </div>
+                <p id="asian-range-hint" class="text-[11px] text-slate-400">
+                  Ideal compression: $8–$15 on Gold | 20–40 pips on FX majors.
+                </p>
+              </div>
+
+              <!-- Row 4: Execution Levels (Entry, SL, TP1, TP2) -->
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="entry-price" class="block text-[11px] font-semibold uppercase tracking-wider text-blue-400 mb-1">Entry Price</label>
+                  <input type="number" step="any" id="entry-price" class="w-full bg-slate-950 border border-blue-500/40 focus:border-blue-400 rounded-lg px-3 py-2 text-sm font-mono font-semibold text-white outline-none" />
+                </div>
+                <div>
+                  <label for="sl-price" class="block text-[11px] font-semibold uppercase tracking-wider text-rose-400 mb-1">Stop-Loss (SL)</label>
+                  <input type="number" step="any" id="sl-price" class="w-full bg-slate-950 border border-rose-500/40 focus:border-rose-400 rounded-lg px-3 py-2 text-sm font-mono font-semibold text-white outline-none" />
+                </div>
+                <div>
+                  <label for="tp1-price" class="block text-[11px] font-semibold uppercase tracking-wider text-emerald-400 mb-1">Take-Profit 1 (TP1)</label>
+                  <input type="number" step="any" id="tp1-price" class="w-full bg-slate-950 border border-emerald-500/40 focus:border-emerald-400 rounded-lg px-3 py-2 text-sm font-mono font-semibold text-white outline-none" />
+                </div>
+                <div>
+                  <label for="tp2-price" class="block text-[11px] font-semibold uppercase tracking-wider text-teal-400 mb-1">Take-Profit 2 (TP2)</label>
+                  <input type="number" step="any" id="tp2-price" class="w-full bg-slate-950 border border-teal-500/40 focus:border-teal-400 rounded-lg px-3 py-2 text-sm font-mono font-semibold text-white outline-none" />
+                </div>
+              </div>
+
+              <!-- Validation Alert Box -->
+              <div id="level-warning" class="hidden p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/40 text-xs text-rose-300 flex items-start gap-2">
+                <svg class="w-4 h-4 text-rose-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+                <span id="level-warning-text">Check price alignment.</span>
+              </div>
+            </div>
+
+            <!-- Interactive SVG Price Ladder Visualizer (Right 5 cols inside card) -->
+            <div class="md:col-span-5 flex flex-col">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Live Price Ladder Diagram</span>
+                <span id="ladder-symbol-tag" class="text-[11px] font-mono text-slate-300 font-semibold">XAU/USD</span>
+              </div>
+              <div class="flex-1 bg-slate-950 border border-slate-800 rounded-xl p-2 flex items-center justify-center min-h-[340px]">
+                <svg id="price-ladder-svg" viewBox="0 0 320 380" class="w-full h-full max-h-[390px] overflow-visible">
+                  <!-- Dynamically rendered by JS -->
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: POSITION SIZING & RISK-REWARD ENGINE -->
+        <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 shadow-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Position Sizing & Risk-Reward Engine
+            </h2>
+            <span id="pip-spec-label" class="text-[11px] font-mono text-slate-400">Spec: 1.00 Std Lot = $100 / $1.00 move</span>
+          </div>
+
+          <!-- Risk Inputs -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+            <div>
+              <label for="account-balance" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Account Balance ($)</label>
+              <input type="number" step="100" min="10" id="account-balance" value="25000" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-lg px-3 py-2 text-sm font-mono font-semibold text-white outline-none" />
+            </div>
+            <div>
+              <label for="risk-percent" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Risk Per Trade (%)</label>
+              <div class="flex items-center gap-1.5">
+                <input type="number" step="0.1" min="0.1" max="20" id="risk-percent" value="1.0" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-lg px-3 py-2 text-sm font-mono font-semibold text-white outline-none" />
+                <div class="flex gap-1">
+                  <button type="button" data-risk="0.5" class="risk-preset px-2 py-2 rounded bg-slate-850 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300 cursor-pointer">0.5%</button>
+                  <button type="button" data-risk="1.0" class="risk-preset px-2 py-2 rounded bg-slate-850 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300 cursor-pointer">1%</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label for="pip-value" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1" id="pip-value-label">$ Value / Unit (1.0 Lot)</label>
+              <input type="number" step="any" min="0.01" id="pip-value" value="10" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-lg px-3 py-2 text-sm font-mono font-semibold text-white outline-none" />
+            </div>
+          </div>
+
+          <!-- Calculated Output Metrics Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Cash Risk ($)</div>
+              <div id="out-risk-dollars" class="font-mono text-lg font-bold text-rose-400 mt-1">$250.00</div>
+              <div id="out-sl-distance" class="font-mono text-[11px] text-slate-500 mt-0.5">SL: --</div>
+            </div>
+
+            <div class="bg-slate-950 border border-amber-500/30 rounded-lg p-3">
+              <div class="text-[10px] uppercase tracking-wider text-amber-400">Recommended Size</div>
+              <div id="out-lot-size" class="font-mono text-lg font-bold text-white mt-1">0.38 Lots</div>
+              <div id="out-sub-lots" class="font-mono text-[11px] text-slate-400 mt-0.5">3.8 Mini | 38 Micro</div>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">TP1 Target (R:R)</div>
+              <div id="out-tp1-rr" class="font-mono text-lg font-bold text-emerald-400 mt-1">1 : 1.62</div>
+              <div id="out-tp1-profit" class="font-mono text-[11px] text-emerald-300/80 mt-0.5">+$403.85</div>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">TP2 Target (R:R)</div>
+              <div id="out-tp2-rr" class="font-mono text-lg font-bold text-teal-400 mt-1">1 : 3.00</div>
+              <div id="out-tp2-profit" class="font-mono text-[11px] text-teal-300/80 mt-0.5">+$750.00</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN (5 cols): Intermarket Confluence Checklist, Correlation Matrix & Active Trade Log -->
+      <div class="xl:col-span-5 space-y-5">
+
+        <!-- SECTION 4A: PRE-TRADE CONFLUENCE & QUALITY SCORER -->
+        <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 shadow-lg">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                <svg class="w-4 h-4 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Confluence & Setup Quality
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Verify institutional alignment before committing risk.</p>
+            </div>
+
+            <!-- Dynamic Quality Badge -->
+            <div id="quality-badge" class="px-3 py-1.5 rounded-lg border text-xs font-mono font-bold bg-emerald-500/15 border-emerald-500/40 text-emerald-300">
+              A+ SETUP (5/5)
+            </div>
+          </div>
+
+          <!-- Interactive Checklist -->
+          <div id="confluence-list" class="space-y-2 mt-3.5">
+            <label class="flex items-start gap-3 p-2.5 rounded-lg bg-slate-950 border border-slate-800/90 hover:border-slate-700 cursor-pointer transition">
+              <input type="checkbox" class="confluence-chk mt-0.5 w-4 h-4 rounded accent-emerald-500 cursor-pointer" checked />
+              <div class="text-xs">
+                <div class="font-semibold text-slate-200">Asian range tight & compressed</div>
+                <div class="text-slate-400 text-[11px]">No prior runaway trend during Tokyo hours.</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-2.5 rounded-lg bg-slate-950 border border-slate-800/90 hover:border-slate-700 cursor-pointer transition">
+              <input type="checkbox" class="confluence-chk mt-0.5 w-4 h-4 rounded accent-emerald-500 cursor-pointer" checked />
+              <div class="text-xs">
+                <div class="font-semibold text-slate-200">DXY / US 10Y Yields confirm bias</div>
+                <div class="text-slate-400 text-[11px]">Intermarket flow supports the trade direction.</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-2.5 rounded-lg bg-slate-950 border border-slate-800/90 hover:border-slate-700 cursor-pointer transition">
+              <input type="checkbox" class="confluence-chk mt-0.5 w-4 h-4 rounded accent-emerald-500 cursor-pointer" checked />
+              <div class="text-xs">
+                <div class="font-semibold text-slate-200">Single-side liquidity sweep only</div>
+                <div class="text-slate-400 text-[11px]">No two-sided megaphone whipsaw across both boundaries.</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-2.5 rounded-lg bg-slate-950 border border-slate-800/90 hover:border-slate-700 cursor-pointer transition">
+              <input type="checkbox" class="confluence-chk mt-0.5 w-4 h-4 rounded accent-emerald-500 cursor-pointer" checked />
+              <div class="text-xs">
+                <div class="font-semibold text-slate-200">Clear of Tier-1 US news window</div>
+                <div class="text-slate-400 text-[11px]">No unhedged exposure into 13:30 UTC (17:30 GST) CPI/NFP/FOMC.</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-2.5 rounded-lg bg-slate-950 border border-slate-800/90 hover:border-slate-700 cursor-pointer transition">
+              <input type="checkbox" class="confluence-chk mt-0.5 w-4 h-4 rounded accent-emerald-500 cursor-pointer" checked />
+              <div class="text-xs">
+                <div class="font-semibold text-slate-200">15m candle close confirmation</div>
+                <div class="text-slate-400 text-[11px]">Confirmed reclaim inside range or clean S/R flip retest.</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Trade Notes & Save Action -->
+          <div class="mt-4 pt-3 border-t border-slate-800 space-y-3">
+            <div>
+              <label for="trade-notes" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Execution Notes / Catalyst</label>
+              <input type="text" id="trade-notes" placeholder="e.g., London 07:30 UTC sweep of Asian high; DXY holding support..." class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-600 outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" id="btn-save-setup" class="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs tracking-wide transition flex items-center justify-center gap-2 shadow-md shadow-emerald-950 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Save Trade Setup
+              </button>
+              <button type="button" id="btn-copy-current" class="w-full py-2.5 px-4 rounded-lg bg-slate-800 hover:bg-slate-750 text-slate-200 border border-slate-700 font-semibold text-xs tracking-wide transition flex items-center justify-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+                </svg>
+                Copy Plan to Clipboard
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4B: INTERMARKET CORRELATION MATRIX -->
+        <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 shadow-lg">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2 mb-3">
+            <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+            </svg>
+            Intermarket Correlation Reference
+          </h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400">
+                  <th class="py-2 pr-2">Driver / Pair</th>
+                  <th class="py-2 px-2">Correlation</th>
+                  <th class="py-2 pl-2">Intraday Flow Rule</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60 text-slate-300">
+                <tr>
+                  <td class="py-2 pr-2 font-mono font-semibold text-white">DXY vs. XAU/USD</td>
+                  <td class="py-2 px-2"><span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 font-mono text-[10px]">INVERSE (-0.82)</span></td>
+                  <td class="py-2 pl-2 text-[11px] text-slate-400">DXY spike + yield rise pressures Gold down.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-mono font-semibold text-white">US 10Y vs. USD/JPY</td>
+                  <td class="py-2 px-2"><span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[10px]">POSITIVE (+0.88)</span></td>
+                  <td class="py-2 pl-2 text-[11px] text-slate-400">Yield breakouts drive cleanest USD/JPY trends.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-mono font-semibold text-white">DXY vs. EUR/GBP</td>
+                  <td class="py-2 px-2"><span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 font-mono text-[10px]">INVERSE (-0.90)</span></td>
+                  <td class="py-2 pl-2 text-[11px] text-slate-400">Avoid stacking EUR & GBP longs (double USD risk).</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-mono font-semibold text-white">S&P 500 vs. JPY/CHF</td>
+                  <td class="py-2 px-2"><span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 font-mono text-[10px]">RISK-OFF (-0.75)</span></td>
+                  <td class="py-2 pl-2 text-[11px] text-slate-400">Equity sell-offs trigger safe-haven Yen buying.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SECTION 5: ACTIVE SETUP LOG / TRADE PLAN JOURNAL -->
+        <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 shadow-lg">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-white">Saved Session Trade Plans</h2>
+              <span id="saved-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300">0</span>
+            </div>
+            <button type="button" id="btn-clear-all" class="text-[11px] text-slate-400 hover:text-rose-400 transition cursor-pointer">
+              Clear Log
+            </button>
+          </div>
+
+          <div id="saved-setups-container" class="mt-3 space-y-3 max-h-[420px] overflow-y-auto pr-1">
+            <!-- Dynamically populated trade cards -->
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-850 border border-emerald-500/50 text-white px-4 py-2.5 rounded-lg shadow-2xl flex items-center gap-2.5 text-xs font-medium">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-message">Action completed</span>
+    </div>
+  </div>
+
+  <!-- Hidden textarea fallback for reliable iFrame clipboard copy -->
+  <textarea id="clipboard-fallback" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    /**
+     * ============================================================================
+     * SESSION & TRADE SETUP TERMINAL — APPLICATION LOGIC
+     * ============================================================================
+     */
+
+    // 1. INSTRUMENT PRESETS & SPECIFICATIONS
+    const INSTRUMENT_SPECS = {
+      'XAU/USD': {
+        symbol: 'XAU/USD',
+        decimals: 2,
+        unitName: '$',
+        pipMultiplier: 1, // $1.00 price move = 1 unit
+        defaultPipValuePerLot: 100, // 1 std lot (100 oz) = $100 per $1.00 move
+        pipValueLabel: '$ Value per $1.00 Move (1.0 Lot)',
+        specNote: 'Spec: 1.00 Std Lot (100 oz) = $100 per $1.00 move',
+        idealMin: 8.0,
+        idealMax: 16.0,
+        sweepPreset: {
+          direction: 'SHORT',
+          setupType: 'SWEEP',
+          asianHigh: 2662.00,
+          asianLow: 2650.00,
+          entry: 2660.50,
+          sl: 2667.00,
+          tp1: 2650.00,
+          tp2: 2641.00,
+          notes: 'London 07:30 UTC sweep above $2,662 Asian High; DXY holding support.'
+        },
+        breakoutPreset: {
+          direction: 'LONG',
+          setupType: 'BREAKOUT',
+          asianHigh: 2662.00,
+          asianLow: 2650.00,
+          entry: 2663.00,
+          sl: 2656.50,
+          tp1: 2674.00,
+          tp2: 2683.00,
+          notes: 'Clean breakout & retest of $2,662 Asian High as DXY breaks lower.'
+        }
+      },
+      'EUR/USD': {
+        symbol: 'EUR/USD',
+        decimals: 4,
+        unitName: 'pips',
+        pipMultiplier: 10000, // 0.0001 = 1 pip
+        defaultPipValuePerLot: 10, // $10 per pip on 1.0 std lot
+        pipValueLabel: '$ Value per Pip (1.0 Lot)',
+        specNote: 'Spec: 1.00 Std Lot (100k) = $10.00 per pip (0.0001)',
+        idealMin: 18,
+        idealMax: 42,
+        sweepPreset: {
+          direction: 'SHORT',
+          setupType: 'SWEEP',
+          asianHigh: 1.0840,
+          asianLow: 1.0815,
+          entry: 1.0836,
+          sl: 1.0852,
+          tp1: 1.0815,
+          tp2: 1.0788,
+          notes: 'London open false break above 1.0840 Asian High; reclaim inside box.'
+        },
+        breakoutPreset: {
+          direction: 'LONG',
+          setupType: 'BREAKOUT',
+          asianHigh: 1.0840,
+          asianLow: 1.0815,
+          entry: 1.0842,
+          sl: 1.0825,
+          tp1: 1.0876,
+          tp2: 1.0895,
+          notes: 'High-volume breakout above 1.0840 with DXY & USD/CHF confirmation.'
+        }
+      },
+      'GBP/USD': {
+        symbol: 'GBP/USD',
+        decimals: 4,
+        unitName: 'pips',
+        pipMultiplier: 10000,
+        defaultPipValuePerLot: 10,
+        pipValueLabel: '$ Value per Pip (1.0 Lot)',
+        specNote: 'Spec: 1.00 Std Lot (100k) = $10.00 per pip (0.0001)',
+        idealMin: 22,
+        idealMax: 50,
+        sweepPreset: {
+          direction: 'SHORT',
+          setupType: 'SWEEP',
+          asianHigh: 1.2745,
+          asianLow: 1.2712,
+          entry: 1.2740,
+          sl: 1.2760,
+          tp1: 1.2712,
+          tp2: 1.2680,
+          notes: 'UK open liquidity grab above 1.2745 Asian High before 15m close back inside.'
+        },
+        breakoutPreset: {
+          direction: 'LONG',
+          setupType: 'BREAKOUT',
+          asianHigh: 1.2745,
+          asianLow: 1.2712,
+          entry: 1.2748,
+          sl: 1.2728,
+          tp1: 1.2788,
+          tp2: 1.2815,
+          notes: 'London expansion above 1.2745 range high with clean retest.'
+        }
+      },
+      'USD/JPY': {
+        symbol: 'USD/JPY',
+        decimals: 2,
+        unitName: 'pips',
+        pipMultiplier: 100, // 0.01 = 1 pip
+        defaultPipValuePerLot: 6.65, // Approx $6.65/pip at ~150.00
+        pipValueLabel: '$ Value per Pip (1.0 Lot)',
+        specNote: 'Spec: 1.00 Std Lot = ~$6.65 per pip (0.01) at 150.00',
+        idealMin: 25,
+        idealMax: 55,
+        sweepPreset: {
+          direction: 'LONG',
+          setupType: 'SWEEP',
+          asianHigh: 150.45,
+          asianLow: 150.05,
+          entry: 150.12,
+          sl: 149.88,
+          tp1: 150.45,
+          tp2: 150.85,
+          notes: 'Sweep of 150.05 Asian Low while US 10Y yields hold firm.'
+        },
+        breakoutPreset: {
+          direction: 'LONG',
+          setupType: 'BREAKOUT',
+          asianHigh: 150.45,
+          asianLow: 150.05,
+          entry: 150.48,
+          sl: 150.25,
+          tp1: 150.94,
+          tp2: 151.20,
+          notes: 'US yield surge breaks 150.45 Asian High into NY overlap.'
+        }
+      },
+      'CUSTOM': {
+        symbol: 'NAS100',
+        decimals: 2,
+        unitName: 'pts',
+        pipMultiplier: 1,
+        defaultPipValuePerLot: 1,
+        pipValueLabel: '$ Value per Point (1.0 Lot)',
+        specNote: 'Spec: Custom contract value per 1.00 price unit',
+        idealMin: 30,
+        idealMax: 120,
+        sweepPreset: {
+          direction: 'LONG',
+          setupType: 'SWEEP',
+          asianHigh: 21480.00,
+          asianLow: 21410.00,
+          entry: 21422.00,
+          sl: 21390.00,
+          tp1: 21480.00,
+          tp2: 21530.00,
+          notes: 'Pre-market liquidity sweep below Asian Low.'
+        },
+        breakoutPreset: {
+          direction: 'LONG',
+          setupType: 'BREAKOUT',
+          asianHigh: 21480.00,
+          asianLow: 21410.00,
+          entry: 21485.00,
+          sl: 21450.00,
+          tp1: 21555.00,
+          tp2: 21600.00,
+          notes: 'Breakout and retest of overnight high.'
+        }
+      }
+    };
+
+    // 2. APPLICATION STATE
+    const state = {
+      instrument: 'XAU/USD',
+      customSymbol: 'NAS100',
+      direction: 'SHORT',
+      setupType: 'SWEEP',
+      asianHigh: 2662.00,
+      asianLow: 2650.00,
+      entry: 2660.50,
+      sl: 2667.00,
+      tp1: 2650.00,
+      tp2: 2641.00,
+      accountBalance: 25000,
+      riskPercent: 1.0,
+      pipValue: 100,
+      notes: 'London 07:30 UTC sweep above $2,662 Asian High; DXY holding support.',
+      savedSetups: [],
+      liveRates: {
+        'XAU/USD': null,
+        'EUR/USD': null,
+        'GBP/USD': null,
+        'USD/JPY': null
+      }
+    };
+
+    const STORAGE_KEY = 'fx_gold_terminal_saved_setups_v1';
+
+    // TradingView Symbol Map
+    const TV_SYMBOLS = {
+      'XAU/USD': 'OANDA:XAUUSD',
+      'EUR/USD': 'FX:EURUSD',
+      'GBP/USD': 'FX:GBPUSD',
+      'USD/JPY': 'FX:USDJPY',
+      'CUSTOM': 'NASDAQ:NDX'
+    };
+
+    // 3. DOM ELEMENT REFERENCES
+    const els = {
+      // Clocks & Timeline
+      clockUtc: document.getElementById('clock-utc'),
+      clockGst: document.getElementById('clock-gst'),
+      clockTokyo: document.getElementById('clock-tokyo'),
+      clockLondon: document.getElementById('clock-london'),
+      clockNy: document.getElementById('clock-ny'),
+      sessionBadges: document.getElementById('session-badges'),
+      activeOverlapPill: document.getElementById('active-overlap-pill'),
+      nextEventLabel: document.getElementById('next-event-label'),
+      nextEventTimer: document.getElementById('next-event-timer'),
+      nextEventMobile: document.getElementById('next-event-mobile'),
+      timelineHours: document.getElementById('timeline-hours'),
+      timelineCursor: document.getElementById('timeline-cursor'),
+      timelineCursorTag: document.getElementById('timeline-cursor-tag'),
+
+      // Setup Builder Inputs
+      instrumentSelect: document.getElementById('instrument-select'),
+      customSymbolWrap: document.getElementById('custom-symbol-wrap'),
+      customSymbol: document.getElementById('custom-symbol'),
+      directionWrap: document.getElementById('direction-wrap'),
+      customDirRow: document.getElementById('custom-dir-row'),
+      asianHigh: document.getElementById('asian-high'),
+      asianLow: document.getElementById('asian-low'),
+      asianRangeBadge: document.getElementById('asian-range-badge'),
+      asianRangeHint: document.getElementById('asian-range-hint'),
+      entryPrice: document.getElementById('entry-price'),
+      slPrice: document.getElementById('sl-price'),
+      tp1Price: document.getElementById('tp1-price'),
+      tp2Price: document.getElementById('tp2-price'),
+      levelWarning: document.getElementById('level-warning'),
+      levelWarningText: document.getElementById('level-warning-text'),
+      ladderSymbolTag: document.getElementById('ladder-symbol-tag'),
+      priceLadderSvg: document.getElementById('price-ladder-svg'),
+
+      // Risk Engine
+      accountBalance: document.getElementById('account-balance'),
+      riskPercent: document.getElementById('risk-percent'),
+      pipValue: document.getElementById('pip-value'),
+      pipValueLabel: document.getElementById('pip-value-label'),
+      pipSpecLabel: document.getElementById('pip-spec-label'),
+      outRiskDollars: document.getElementById('out-risk-dollars'),
+      outSlDistance: document.getElementById('out-sl-distance'),
+      outLotSize: document.getElementById('out-lot-size'),
+      outSubLots: document.getElementById('out-sub-lots'),
+      outTp1Rr: document.getElementById('out-tp1-rr'),
+      outTp1Profit: document.getElementById('out-tp1-profit'),
+      outTp2Rr: document.getElementById('out-tp2-rr'),
+      outTp2Profit: document.getElementById('out-tp2-profit'),
+
+      // Confluence & Journal
+      qualityBadge: document.getElementById('quality-badge'),
+      tradeNotes: document.getElementById('trade-notes'),
+      savedCountBadge: document.getElementById('saved-count-badge'),
+      savedSetupsContainer: document.getElementById('saved-setups-container'),
+      toast: document.getElementById('toast-notification'),
+      toastMessage: document.getElementById('toast-message'),
+      clipboardFallback: document.getElementById('clipboard-fallback'),
+      liveFeedSource: document.getElementById('live-feed-source'),
+      feedStatusDot: document.getElementById('feed-status-dot'),
+      tvWidgetContainer: document.getElementById('tv-widget-container')
+    };
+
+    // 3B. LIVE MARKET FEED & TRADINGVIEW CHART INTEGRATION
+    function renderTradingViewChart(instrumentKey) {
+      if (!els.tvWidgetContainer) return;
+      const tvSymbol = instrumentKey === 'CUSTOM'
+        ? (state.customSymbol.trim().toUpperCase() || 'NASDAQ:NDX')
+        : (TV_SYMBOLS[instrumentKey] || 'OANDA:XAUUSD');
+
+      els.tvWidgetContainer.innerHTML = '';
+      const widgetDiv = document.createElement('div');
+      widgetDiv.className = 'tradingview-widget-container';
+      widgetDiv.style.height = '100%';
+      widgetDiv.style.width = '100%';
+
+      const innerDiv = document.createElement('div');
+      innerDiv.className = 'tradingview-widget-container__widget';
+      innerDiv.style.height = '100%';
+      innerDiv.style.width = '100%';
+
+      const script = document.createElement('script');
+      script.type = 'text/javascript';
+      script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+      script.async = true;
+      script.text = JSON.stringify({
+        autosize: true,
+        symbol: tvSymbol,
+        interval: '15',
+        timezone: 'Etc/UTC',
+        theme: 'dark',
+        style: '1',
+        locale: 'en',
+        backgroundColor: '#070b14',
+        gridColor: 'rgba(30, 41, 59, 0.45)',
+        hide_top_toolbar: false,
+        hide_legend: false,
+        allow_symbol_change: true,
+        save_image: false,
+        calendar: false,
+        support_host: 'https://www.tradingview.com'
+      });
+
+      widgetDiv.appendChild(innerDiv);
+      widgetDiv.appendChild(script);
+      els.tvWidgetContainer.appendChild(widgetDiv);
+    }
+
+    async function fetchLiveMarketRates(isInitial = false) {
+      if (els.liveFeedSource) {
+        els.liveFeedSource.textContent = 'Syncing live spot rates...';
+      }
+
+      try {
+        // Fetch live FX rates (Frankfurter ECB/market feed) & live Gold spot (Gold-API public endpoint) in parallel
+        const [fxRes, goldRes] = await Promise.allSettled([
+          fetch('https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,JPY'),
+          fetch('https://api.gold-api.com/price/XAU')
+        ]);
+
+        let updatedCount = 0;
+
+        if (fxRes.status === 'fulfilled' && fxRes.value.ok) {
+          const fxData = await fxRes.value.json();
+          if (fxData && fxData.rates) {
+            if (fxData.rates.EUR) {
+              state.liveRates['EUR/USD'] = Number((1 / fxData.rates.EUR).toFixed(4));
+              updatedCount++;
+            }
+            if (fxData.rates.GBP) {
+              state.liveRates['GBP/USD'] = Number((1 / fxData.rates.GBP).toFixed(4));
+              updatedCount++;
+            }
+            if (fxData.rates.JPY) {
+              state.liveRates['USD/JPY'] = Number(fxData.rates.JPY.toFixed(2));
+              updatedCount++;
+            }
+          }
+        }
+
+        if (goldRes.status === 'fulfilled' && goldRes.value.ok) {
+          const goldData = await goldRes.value.json();
+          if (goldData && typeof goldData.price === 'number') {
+            state.liveRates['XAU/USD'] = Number(goldData.price.toFixed(2));
+            updatedCount++;
+          }
+        }
+
+        // Update top ticker pills
+        ['XAU/USD', 'EUR/USD', 'GBP/USD', 'USD/JPY'].forEach(pair => {
+          const el = document.getElementById(`ticker-${pair}`);
+          if (el && state.liveRates[pair] !== null) {
+            const dec = INSTRUMENT_SPECS[pair].decimals;
+            el.textContent = state.liveRates[pair].toFixed(dec);
+          }
+        });
+
+        const nowUtc = new Date().toISOString().substring(11, 19) + ' UTC';
+        if (updatedCount > 0) {
+          els.feedStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          els.liveFeedSource.textContent = `LIVE SPOT • Updated ${nowUtc}`;
+          // Automatically snap initial setup levels to live market price on first load
+          if (isInitial && state.liveRates[state.instrument]) {
+            snapSetupToLivePrice(true);
+          }
+        } else {
+          throw new Error('No live rates returned');
+        }
+      } catch (err) {
+        els.feedStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        els.liveFeedSource.textContent = 'Chart Live • Spot API Rate-Limited (Use Chart Prices)';
+      }
+    }
+
+    function snapSetupToLivePrice(silent = false) {
+      const liveSpot = state.liveRates[state.instrument];
+      const spec = getActiveSpec();
+
+      if (!liveSpot || state.instrument === 'CUSTOM') {
+        if (!silent) showToast('Live spot feed unavailable for custom symbol — enter chart levels manually');
+        return;
+      }
+
+      const dec = spec.decimals;
+      const round = (v) => Number(v.toFixed(dec));
+
+      // Construct realistic Asian box & execution levels anchored right around current live market price
+      if (state.instrument === 'XAU/USD') {
+        const halfBox = 6.00;
+        state.asianHigh = round(liveSpot + halfBox);
+        state.asianLow = round(liveSpot - halfBox);
+        if (state.setupType === 'SWEEP') {
+          state.direction = 'SHORT';
+          state.entry = round(state.asianHigh - 1.50);
+          state.sl = round(state.asianHigh + 5.00);
+          state.tp1 = state.asianLow;
+          state.tp2 = round(state.asianLow - 9.00);
+          state.notes = `Live spot $${liveSpot.toFixed(2)}: Watching London sweep above $${state.asianHigh.toFixed(2)} Asian High.`;
+        } else {
+          state.direction = 'LONG';
+          state.entry = round(state.asianHigh + 1.00);
+          state.sl = round(state.asianHigh - 5.50);
+          state.tp1 = round(state.asianHigh + 12.00);
+          state.tp2 = round(state.asianHigh + 21.00);
+          state.notes = `Live spot $${liveSpot.toFixed(2)}: Watching breakout & retest above $${state.asianHigh.toFixed(2)}.`;
+        }
+      } else if (state.instrument === 'USD/JPY') {
+        const halfBox = 0.20;
+        state.asianHigh = round(liveSpot + halfBox);
+        state.asianLow = round(liveSpot - halfBox);
+        if (state.setupType === 'SWEEP') {
+          state.direction = 'LONG';
+          state.entry = round(state.asianLow + 0.06);
+          state.sl = round(state.asianLow - 0.18);
+          state.tp1 = state.asianHigh;
+          state.tp2 = round(state.asianHigh + 0.40);
+          state.notes = `Live spot ${liveSpot.toFixed(2)}: Sweep of ${state.asianLow.toFixed(2)} Asian Low with US 10Y yield support.`;
+        } else {
+          state.direction = 'LONG';
+          state.entry = round(state.asianHigh + 0.04);
+          state.sl = round(state.asianHigh - 0.20);
+          state.tp1 = round(state.asianHigh + 0.48);
+          state.tp2 = round(state.asianHigh + 0.75);
+          state.notes = `Live spot ${liveSpot.toFixed(2)}: Breakout above ${state.asianHigh.toFixed(2)} Asian High.`;
+        }
+      } else {
+        // EUR/USD & GBP/USD (4-decimal FX majors)
+        const halfBox = 0.0013;
+        state.asianHigh = round(liveSpot + halfBox);
+        state.asianLow = round(liveSpot - halfBox);
+        if (state.setupType === 'SWEEP') {
+          state.direction = 'SHORT';
+          state.entry = round(state.asianHigh - 0.0004);
+          state.sl = round(state.asianHigh + 0.0012);
+          state.tp1 = state.asianLow;
+          state.tp2 = round(state.asianLow - 0.0026);
+          state.notes = `Live spot ${liveSpot.toFixed(4)}: False breakout sweep above ${state.asianHigh.toFixed(4)} Asian High.`;
+        } else {
+          state.direction = 'LONG';
+          state.entry = round(state.asianHigh + 0.0003);
+          state.sl = round(state.asianHigh - 0.0014);
+          state.tp1 = round(state.asianHigh + 0.0034);
+          state.tp2 = round(state.asianHigh + 0.0052);
+          state.notes = `Live spot ${liveSpot.toFixed(4)}: Breakout & retest of ${state.asianHigh.toFixed(4)} Asian High.`;
+        }
+      }
+
+      state.pipValue = spec.defaultPipValuePerLot;
+      syncFormFromState();
+      recalculateAll();
+      if (!silent) {
+        showToast(`Built ${state.instrument} setup around live spot ${liveSpot.toFixed(dec)}`);
+      }
+    }
+
+    // 4. CLOCKS & GLOBAL SESSION TIMELINE ENGINE
+    function initTimelineHours() {
+      let html = '';
+      for (let h = 0; h < 24; h++) {
+        const label = h.toString().padStart(2, '0');
+        html += `<div class="text-center border-l border-slate-800/70 first:border-l-0">${label}</div>`;
+      }
+      els.timelineHours.innerHTML = html;
+    }
+
+    function formatTimeInZone(date, timeZone) {
+      try {
+        return new Intl.DateTimeFormat('en-GB', {
+          timeZone,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(date);
+      } catch (e) {
+        return date.toISOString().substr(11, 8);
+      }
+    }
+
+    function updateClocksAndSessions() {
+      const now = new Date();
+
+      // Update world clocks
+      els.clockUtc.textContent = formatTimeInZone(now, 'UTC');
+      els.clockGst.textContent = formatTimeInZone(now, 'Asia/Dubai');
+      els.clockTokyo.textContent = formatTimeInZone(now, 'Asia/Tokyo');
+      els.clockLondon.textContent = formatTimeInZone(now, 'Europe/London');
+      els.clockNy.textContent = formatTimeInZone(now, 'America/New_York');
+
+      // Calculate fractional UTC hour
+      const utcH = now.getUTCHours();
+      const utcM = now.getUTCMinutes();
+      const utcS = now.getUTCSeconds();
+      const currentUtcSeconds = utcH * 3600 + utcM * 60 + utcS;
+      const pctOfDay = (currentUtcSeconds / 86400) * 100;
+
+      // Update vertical red cursor on 24h bar
+      els.timelineCursor.style.left = `${pctOfDay.toFixed(3)}%`;
+      els.timelineCursorTag.textContent = `${utcH.toString().padStart(2, '0')}:${utcM.toString().padStart(2, '0')}`;
+
+      // Session Open/Close checks (UTC standard windows)
+      // Sydney: 21:00 - 06:00 UTC
+      const isSydneyOpen = utcH >= 21 || utcH < 6;
+      // Tokyo: 00:00 - 09:00 UTC
+      const isTokyoOpen = utcH >= 0 && utcH < 9;
+      // London: 07:00 - 16:00 UTC
+      const isLondonOpen = utcH >= 7 && utcH < 16;
+      // New York: 13:00 - 22:00 UTC
+      const isNyOpen = utcH >= 13 && utcH < 22;
+
+      const sessions = [
+        { name: 'SYDNEY', open: isSydneyOpen },
+        { name: 'TOKYO', open: isTokyoOpen },
+        { name: 'LONDON', open: isLondonOpen },
+        { name: 'NEW YORK', open: isNyOpen }
+      ];
+
+      els.sessionBadges.innerHTML = sessions.map(s => {
+        if (s.open) {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${s.name} OPEN
+          </span>`;
+        }
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-slate-950 text-slate-500 border border-slate-800">
+          ${s.name} CLOSED
+        </span>`;
+      }).join('');
+
+      // Overlap status indicator
+      if (isLondonOpen && isNyOpen) {
+        els.activeOverlapPill.className = 'px-2.5 py-1 rounded-md font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        els.activeOverlapPill.textContent = '🔥 PEAK OVERLAP: LONDON + NEW YORK';
+      } else if (isTokyoOpen && isLondonOpen) {
+        els.activeOverlapPill.className = 'px-2.5 py-1 rounded-md font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        els.activeOverlapPill.textContent = '⚡ TRANSITION OVERLAP: TOKYO + LONDON';
+      } else if (isSydneyOpen && isTokyoOpen) {
+        els.activeOverlapPill.className = 'px-2.5 py-1 rounded-md font-mono font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+        els.activeOverlapPill.textContent = '🌏 ASIA RANGE WINDOW: SYDNEY + TOKYO';
+      } else {
+        els.activeOverlapPill.className = 'px-2.5 py-1 rounded-md font-mono font-medium bg-slate-850 text-slate-300 border border-slate-700';
+        els.activeOverlapPill.textContent = 'SINGLE SESSION ACTIVE';
+      }
+
+      // Key daily milestones in UTC hours for countdown
+      const milestones = [
+        { hour: 0, label: 'Tokyo Open' },
+        { hour: 6, label: 'Sydney Close' },
+        { hour: 7, label: 'London Open' },
+        { hour: 9, label: 'Tokyo Close' },
+        { hour: 13, label: 'New York Open' },
+        { hour: 16, label: 'London Close' },
+        { hour: 21, label: 'Sydney Open' },
+        { hour: 22, label: 'New York Close' },
+        { hour: 24, label: 'Tokyo Open' }
+      ];
+
+      let nextMilestone = milestones.find(m => m.hour * 3600 > currentUtcSeconds) || milestones[0];
+      let diffSec = nextMilestone.hour * 3600 - currentUtcSeconds;
+      if (diffSec < 0) diffSec += 86400;
+
+      const hh = Math.floor(diffSec / 3600).toString().padStart(2, '0');
+      const mm = Math.floor((diffSec % 3600) / 60).toString().padStart(2, '0');
+      const ss = (diffSec % 60).toString().padStart(2, '0');
+      const countdownStr = `${hh}:${mm}:${ss}`;
+
+      els.nextEventLabel.textContent = `${nextMilestone.label} in:`;
+      els.nextEventTimer.textContent = countdownStr;
+      els.nextEventMobile.textContent = `${nextMilestone.label.split(' ')[0]} ${countdownStr}`;
+    }
+
